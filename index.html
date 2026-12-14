@@ -41,56 +41,24 @@
         <p class="text-xs text-slate-400 mt-1">開會紀錄與採購清單管理系統</p>
       </div>
 
-      <!-- 角色切換 Tabs -->
-      <div class="grid grid-cols-2 border-b border-slate-200 bg-slate-50 text-sm font-medium">
-        <button type="button" id="roleTabAdmin" onclick="switchAuthRole('admin')" class="py-3.5 text-center border-b-2 border-sky-600 text-sky-700 bg-white transition">
-          管理員登入（完整權限）
-        </button>
-        <button type="button" id="roleTabViewer" onclick="switchAuthRole('viewer')" class="py-3.5 text-center border-b-2 border-transparent text-slate-500 hover:text-slate-700 transition">
-          成員／訪客（僅限觀看）
-        </button>
-      </div>
-
-      <!-- 管理員表單 -->
-      <form id="adminLoginForm" onsubmit="handleAdminLogin(event)" class="p-6 space-y-4">
+      <!-- 單一登入表單（依帳號密碼自動判定管理員或訪客） -->
+      <form id="unifiedLoginForm" onsubmit="handleUnifiedLogin(event)" class="p-6 space-y-4">
         <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">管理員帳號</label>
-          <input type="text" id="adminAccountInput" placeholder="請輸入管理員帳號" required
+          <label class="block text-xs font-semibold text-slate-600 mb-1">帳號</label>
+          <input type="text" id="loginAccountInput" placeholder="請輸入帳號" required
             class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500" />
         </div>
         <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">管理員密碼</label>
-          <input type="password" id="adminPassInput" placeholder="請輸入管理員密碼" required
+          <label class="block text-xs font-semibold text-slate-600 mb-1">密碼</label>
+          <input type="password" id="loginPassInput" placeholder="請輸入密碼" required
             class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500" />
         </div>
         <p id="authErrorMsg" class="hidden text-xs text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2"></p>
         <button type="submit" class="w-full py-2.5 bg-sky-600 hover:bg-sky-700 text-white text-sm font-semibold rounded-lg shadow transition flex items-center justify-center gap-2">
-          <i data-lucide="shield-check" class="w-4 h-4"></i>
-          以管理員身分登入
-        </button>
-      </form>
-
-      <!-- 訪客／成員表單 -->
-      <form id="viewerLoginForm" onsubmit="handleViewerLogin(event)" class="hidden p-6 space-y-4">
-        <div class="bg-amber-50 border border-amber-200 rounded-lg p-3 text-xs text-amber-800 flex items-start gap-2">
-          <i data-lucide="eye" class="w-4 h-4 shrink-0 mt-0.5 text-amber-600"></i>
-          <span>此模式為<strong>唯讀檢視權限</strong>，僅可查閱開會紀錄、採購進度與匯出報表，無法新增、修改或刪除資料。</span>
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">成員帳號</label>
-          <input type="text" id="viewerAccountInput" placeholder="請輸入成員帳號" required
-            class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">成員密碼</label>
-          <input type="password" id="viewerPassInput" placeholder="請輸入成員密碼" required
-            class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500" />
-        </div>
-        <p id="viewerAuthErrorMsg" class="hidden text-xs text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2"></p>
-        <button type="submit" class="w-full py-2.5 bg-slate-800 hover:bg-slate-900 text-white text-sm font-semibold rounded-lg shadow transition flex items-center justify-center gap-2">
           <i data-lucide="log-in" class="w-4 h-4"></i>
-          進入唯讀檢視模式
+          登入系統
         </button>
+        <p class="text-[11px] text-slate-400 text-center">系統將依您的帳號權限自動進入「管理員」或「唯讀檢視」模式</p>
       </form>
     </div>
   </div>
@@ -138,43 +106,55 @@
     </div>
 
     <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 flex-1 space-y-6">
-      <!-- 數據統計卡片 -->
+      <!-- 數據統計卡片（可點擊快速跳轉至對應明細） -->
       <section class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+        <button type="button" onclick="navigateFromStat('meetings_all')" class="text-left bg-white p-4 rounded-xl border border-slate-200 shadow-sm hover:border-sky-400 hover:shadow-md transition group cursor-pointer">
           <div class="flex items-center justify-between text-slate-500 text-xs font-medium">
             <span>累計會議場次</span>
-            <i data-lucide="calendar-days" class="w-4 h-4 text-sky-600"></i>
+            <i data-lucide="calendar-days" class="w-4 h-4 text-sky-600 group-hover:scale-110 transition"></i>
           </div>
           <div id="statMeetings" class="text-2xl font-bold text-slate-800 mt-2">0</div>
-          <div class="text-[11px] text-slate-400 mt-1">已建立之會議紀錄</div>
-        </div>
+          <div class="text-[11px] text-sky-600 mt-1 flex items-center justify-between">
+            <span>點擊查看所有會議</span>
+            <span>→</span>
+          </div>
+        </button>
 
-        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+        <button type="button" onclick="navigateFromStat('meetings_pending')" class="text-left bg-white p-4 rounded-xl border border-slate-200 shadow-sm hover:border-amber-400 hover:shadow-md transition group cursor-pointer">
           <div class="flex items-center justify-between text-slate-500 text-xs font-medium">
             <span>未完成待辦追蹤</span>
-            <i data-lucide="check-square" class="w-4 h-4 text-amber-500"></i>
+            <i data-lucide="check-square" class="w-4 h-4 text-amber-500 group-hover:scale-110 transition"></i>
           </div>
           <div id="statPendingTodos" class="text-2xl font-bold text-amber-600 mt-2">0</div>
-          <div class="text-[11px] text-slate-400 mt-1">跨會議未結案事項</div>
-        </div>
+          <div class="text-[11px] text-amber-600 mt-1 flex items-center justify-between">
+            <span>篩選未完成待辦</span>
+            <span>→</span>
+          </div>
+        </button>
 
-        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+        <button type="button" onclick="navigateFromStat('proc_pending')" class="text-left bg-white p-4 rounded-xl border border-slate-200 shadow-sm hover:border-indigo-400 hover:shadow-md transition group cursor-pointer">
           <div class="flex items-center justify-between text-slate-500 text-xs font-medium">
             <span>待處理採購項目</span>
-            <i data-lucide="shopping-cart" class="w-4 h-4 text-indigo-600"></i>
+            <i data-lucide="shopping-cart" class="w-4 h-4 text-indigo-600 group-hover:scale-110 transition"></i>
           </div>
           <div id="statPendingItems" class="text-2xl font-bold text-indigo-600 mt-2">0</div>
-          <div class="text-[11px] text-slate-400 mt-1">待採購與已下單總數</div>
-        </div>
+          <div class="text-[11px] text-indigo-600 mt-1 flex items-center justify-between">
+            <span>篩選待採購／已下單</span>
+            <span>→</span>
+          </div>
+        </button>
 
-        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+        <button type="button" onclick="navigateFromStat('proc_all')" class="text-left bg-white p-4 rounded-xl border border-slate-200 shadow-sm hover:border-emerald-400 hover:shadow-md transition group cursor-pointer">
           <div class="flex items-center justify-between text-slate-500 text-xs font-medium">
             <span>採購總預算金額</span>
-            <i data-lucide="wallet" class="w-4 h-4 text-emerald-600"></i>
+            <i data-lucide="wallet" class="w-4 h-4 text-emerald-600 group-hover:scale-110 transition"></i>
           </div>
           <div id="statTotalBudget" class="text-2xl font-bold text-emerald-700 mt-2">NT$ 0</div>
-          <div id="statCompletedBudget" class="text-[11px] text-slate-400 mt-1">已到貨結案：NT$ 0</div>
-        </div>
+          <div id="statCompletedBudget" class="text-[11px] text-emerald-600 mt-1 flex items-center justify-between">
+            <span>已到貨結案：NT$ 0</span>
+            <span>→</span>
+          </div>
+        </button>
       </section>
 
       <!-- 主分頁切換與全局資料工具 -->
@@ -248,9 +228,13 @@
               </select>
               <select id="procStatusFilter" onchange="renderProcurement()" class="px-3 py-2 text-xs border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-sky-500">
                 <option value="all">全部進度</option>
+                <option value="pending_all">待處理（待採購+已下單）</option>
                 <option value="待採購">待採購</option>
                 <option value="已下單">已下單</option>
                 <option value="已到貨">已到貨</option>
+              </select>
+              <select id="procDateFilter" onchange="renderProcurement()" class="px-3 py-2 text-xs border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-sky-500">
+                <option value="all">全部日期</option>
               </select>
             </div>
 
@@ -271,12 +255,14 @@
               <thead>
                 <tr class="bg-slate-100 text-slate-600 border-b border-slate-200 font-semibold">
                   <th class="py-3 px-4">狀態（點擊切換）</th>
+                  <th class="py-3 px-4">日期</th>
                   <th class="py-3 px-4">分類</th>
                   <th class="py-3 px-4">品項名稱與規格</th>
                   <th class="py-3 px-4 text-right">數量</th>
                   <th class="py-3 px-4 text-right">單價</th>
                   <th class="py-3 px-4 text-right">小計</th>
                   <th class="py-3 px-4">申請人／備註</th>
+                  <th class="py-3 px-4 text-center">網址</th>
                   <th class="py-3 px-4 text-center admin-only no-print">操作</th>
                 </tr>
               </thead>
@@ -354,10 +340,14 @@
       </div>
       <form onsubmit="saveProcItem(event)" class="p-6 space-y-4 text-xs">
         <input type="hidden" id="procIdInput" />
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-3 gap-2.5">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">日期 *</label>
+            <input type="date" id="procDateInput" required class="w-full px-2.5 py-2 border border-slate-300 rounded-lg bg-white" />
+          </div>
           <div>
             <label class="block font-semibold text-slate-700 mb-1">分類</label>
-            <select id="procCategoryInput" class="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white">
+            <select id="procCategoryInput" class="w-full px-2.5 py-2 border border-slate-300 rounded-lg bg-white">
               <option value="辦公用品">辦公用品</option>
               <option value="硬體設備">硬體設備</option>
               <option value="工程耗材">工程耗材</option>
@@ -367,7 +357,7 @@
           </div>
           <div>
             <label class="block font-semibold text-slate-700 mb-1">目前狀態</label>
-            <select id="procStatusInput" class="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white">
+            <select id="procStatusInput" class="w-full px-2.5 py-2 border border-slate-300 rounded-lg bg-white">
               <option value="待採購">待採購</option>
               <option value="已下單">已下單</option>
               <option value="已到貨">已到貨</option>
@@ -390,7 +380,11 @@
         </div>
         <div>
           <label class="block font-semibold text-slate-700 mb-1">申請人／廠商備註</label>
-          <input type="text" id="procNoteInput" placeholder="例如：阿祥申請 / PChome採購" class="w-full px-3 py-2 border border-slate-300 rounded-lg" />
+          <input type="text" id="procNoteInput" placeholder="例如：阿祥申請 / 不含運費" class="w-full px-3 py-2 border border-slate-300 rounded-lg" />
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">購物網址（選填）</label>
+          <input type="url" id="procUrlInput" placeholder="https://shopee.tw/..." class="w-full px-3 py-2 border border-slate-300 rounded-lg" />
         </div>
         <div class="pt-3 border-t border-slate-200 flex justify-end gap-2">
           <button type="button" onclick="closeProcModal()" class="px-4 py-2 border border-slate-300 rounded-lg text-slate-600 hover:bg-slate-50">取消</button>
@@ -558,38 +552,6 @@
     }
 
     // ==================== 登入與權限控制 ====================
-    function switchAuthRole(role) {
-      const isAdmin = role === 'admin';
-      document.getElementById('roleTabAdmin').className = isAdmin
-        ? 'py-3.5 text-center border-b-2 border-sky-600 text-sky-700 bg-white transition'
-        : 'py-3.5 text-center border-b-2 border-transparent text-slate-500 hover:text-slate-700 transition';
-      document.getElementById('roleTabViewer').className = !isAdmin
-        ? 'py-3.5 text-center border-b-2 border-sky-600 text-sky-700 bg-white transition'
-        : 'py-3.5 text-center border-b-2 border-transparent text-slate-500 hover:text-slate-700 transition';
-
-      document.getElementById('adminLoginForm').classList.toggle('hidden', !isAdmin);
-      document.getElementById('viewerLoginForm').classList.toggle('hidden', isAdmin);
-      document.getElementById('authErrorMsg').classList.add('hidden');
-    }
-
-    function handleAdminLogin(e) {
-      e.preventDefault();
-      const account = document.getElementById('adminAccountInput').value.trim();
-      const pass = document.getElementById('adminPassInput').value;
-      const errEl = document.getElementById('authErrorMsg');
-
-      if (account !== getAdminAccount() || pass !== getAdminPassword()) {
-        errEl.textContent = '管理員帳號或密碼錯誤，請重新輸入。';
-        errEl.classList.remove('hidden');
-        return;
-      }
-
-      errEl.classList.add('hidden');
-      currentUser = { name: account, role: 'admin' };
-      sessionStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify(currentUser));
-      enterApp();
-    }
-
     function getViewerAccounts() {
       const raw = localStorage.getItem(STORAGE_KEYS.VIEWER_ACCOUNTS);
       if (!raw) {
@@ -604,24 +566,35 @@
       }
     }
 
-    function handleViewerLogin(e) {
+    function handleUnifiedLogin(e) {
       e.preventDefault();
-      const account = document.getElementById('viewerAccountInput').value.trim().toLowerCase();
-      const pass = document.getElementById('viewerPassInput').value;
-      const errEl = document.getElementById('viewerAuthErrorMsg');
-      const viewers = getViewerAccounts();
+      const rawAccount = document.getElementById('loginAccountInput').value.trim();
+      const accountLower = rawAccount.toLowerCase();
+      const pass = document.getElementById('loginPassInput').value;
+      const errEl = document.getElementById('authErrorMsg');
 
-      const matched = viewers.find(v => v.account.toLowerCase() === account && v.pass === pass);
-      if (!matched) {
-        errEl.textContent = '觀看帳號或密碼錯誤，請重新輸入。';
-        errEl.classList.remove('hidden');
+      // 1. 先比對管理員帳號密碼
+      if (accountLower === getAdminAccount().toLowerCase() && pass === getAdminPassword()) {
+        errEl.classList.add('hidden');
+        currentUser = { name: getAdminAccount(), role: 'admin' };
+        sessionStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify(currentUser));
+        enterApp();
         return;
       }
 
-      errEl.classList.add('hidden');
-      currentUser = { name: matched.account, role: 'viewer' };
-      sessionStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify(currentUser));
-      enterApp();
+      // 2. 再比對訪客／成員帳號密碼
+      const viewers = getViewerAccounts();
+      const matchedViewer = viewers.find(v => v.account.toLowerCase() === accountLower && v.pass === pass);
+      if (matchedViewer) {
+        errEl.classList.add('hidden');
+        currentUser = { name: matchedViewer.account, role: 'viewer' };
+        sessionStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify(currentUser));
+        enterApp();
+        return;
+      }
+
+      errEl.textContent = '帳號或密碼錯誤，請確認後重新輸入。';
+      errEl.classList.remove('hidden');
     }
 
     function logout() {
@@ -629,10 +602,7 @@
       sessionStorage.removeItem(STORAGE_KEYS.SESSION);
       document.getElementById('appView').classList.add('hidden');
       document.getElementById('authView').classList.remove('hidden');
-      document.getElementById('adminPassInput').value = '';
-      if (document.getElementById('viewerPassInput')) {
-        document.getElementById('viewerPassInput').value = '';
-      }
+      document.getElementById('loginPassInput').value = '';
     }
 
     function isAdmin() {
@@ -753,6 +723,38 @@
       document.getElementById('tabBtnProcurement').className = !isMeetings
         ? 'py-3.5 text-sm tab-active flex items-center gap-2 transition'
         : 'py-3.5 text-sm text-slate-500 hover:text-slate-800 flex items-center gap-2 transition';
+    }
+
+    function navigateFromStat(target) {
+      if (target === 'meetings_all') {
+        switchMainTab('meetings');
+        document.getElementById('meetingSearchInput').value = '';
+        document.getElementById('meetingStatusFilter').value = 'all';
+        renderMeetings();
+        document.getElementById('panelMeetings').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } else if (target === 'meetings_pending') {
+        switchMainTab('meetings');
+        document.getElementById('meetingSearchInput').value = '';
+        document.getElementById('meetingStatusFilter').value = 'pending';
+        renderMeetings();
+        document.getElementById('panelMeetings').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } else if (target === 'proc_pending') {
+        switchMainTab('procurement');
+        document.getElementById('procSearchInput').value = '';
+        document.getElementById('procCategoryFilter').value = 'all';
+        document.getElementById('procDateFilter').value = 'all';
+        document.getElementById('procStatusFilter').value = 'pending_all';
+        renderProcurement();
+        document.getElementById('panelProcurement').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } else if (target === 'proc_all') {
+        switchMainTab('procurement');
+        document.getElementById('procSearchInput').value = '';
+        document.getElementById('procCategoryFilter').value = 'all';
+        document.getElementById('procDateFilter').value = 'all';
+        document.getElementById('procStatusFilter').value = 'all';
+        renderProcurement();
+        document.getElementById('panelProcurement').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
     }
 
     function updateStats() {
@@ -929,6 +931,7 @@
       const qty = item && item.qty ? item.qty : 1;
       const price = item && item.price != null ? item.price : 0;
       const note = item && item.note ? item.note : '';
+      const url = item && item.url ? item.url : '';
 
       div.innerHTML = `
         <div class="flex items-center gap-2">
@@ -946,6 +949,9 @@
           <input type="number" min="1" value="${Number(qty) || 1}" placeholder="數量" class="mproc-qty px-2 py-1.5 border border-slate-300 rounded-lg bg-white" />
           <input type="number" min="0" value="${Number(price) || 0}" placeholder="單價" class="mproc-price px-2 py-1.5 border border-slate-300 rounded-lg bg-white" />
           <input type="text" value="${escapeHTML(note)}" placeholder="備註／申請人" class="mproc-note px-2 py-1.5 border border-slate-300 rounded-lg bg-white" />
+        </div>
+        <div>
+          <input type="url" value="${escapeHTML(url)}" placeholder="購物網址（選填，例如 https://...）" class="mproc-url w-full px-2.5 py-1.5 border border-slate-300 rounded-lg bg-white" />
         </div>
       `;
       procContainer.appendChild(div);
@@ -1005,6 +1011,7 @@
         const price = Number(row.querySelector('.mproc-price').value) || 0;
         const noteInput = row.querySelector('.mproc-note').value.trim();
         const note = noteInput || `會議帶入：${title}`;
+        const url = row.querySelector('.mproc-url') ? row.querySelector('.mproc-url').value.trim() : '';
         const existingId = row.dataset.existingId;
 
         if (!Array.isArray(workspaceData.procurement)) workspaceData.procurement = [];
@@ -1015,11 +1022,13 @@
             keptExistingIds.add(existingId);
             workspaceData.procurement[pIdx] = {
               ...workspaceData.procurement[pIdx],
+              date: workspaceData.procurement[pIdx].date || date,
               category,
               name,
               qty,
               price,
               note,
+              url,
               sourceMeetingId: meetingId
             };
             return;
@@ -1029,12 +1038,14 @@
         const newProcId = 'p_' + Date.now() + '_' + i;
         workspaceData.procurement.push({
           id: newProcId,
+          date,
           category,
           status: '待採購',
           name,
           qty,
           price,
           note,
+          url,
           sourceMeetingId: meetingId
         });
       });
@@ -1075,6 +1086,38 @@
     }
 
     // ==================== 採購清單功能 ====================
+    function getItemDateString(p) {
+      if (p.date) return p.date;
+      if (p.sourceMeetingId && Array.isArray(workspaceData.meetings)) {
+        const m = workspaceData.meetings.find(x => x.id === p.sourceMeetingId);
+        if (m && m.date) return m.date;
+      }
+      if (p.id && p.id.startsWith('p_')) {
+        const ts = Number(p.id.split('_')[1]);
+        if (!isNaN(ts) && ts > 1600000000000) {
+          return new Date(ts).toISOString().split('T')[0];
+        }
+      }
+      return '';
+    }
+
+    function syncProcDateFilterOptions(allItems) {
+      const dateSelect = document.getElementById('procDateFilter');
+      if (!dateSelect) return;
+      const currentVal = dateSelect.value;
+      const uniqueDates = Array.from(new Set(allItems.map(p => getItemDateString(p)).filter(Boolean))).sort((a, b) => b.localeCompare(a));
+      dateSelect.innerHTML = '<option value="all">全部日期</option>' +
+        uniqueDates.map(d => `<option value="${escapeHTML(d)}" ${d === currentVal ? 'selected' : ''}>${escapeHTML(d)}</option>`).join('');
+    }
+
+    function normalizeSafeUrl(rawUrl) {
+      if (!rawUrl) return '';
+      const trimmed = String(rawUrl).trim();
+      if (/^https?:\/\//i.test(trimmed)) return trimmed;
+      if (/^[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/.test(trimmed)) return 'https://' + trimmed;
+      return '';
+    }
+
     function renderProcurement() {
       const tbody = document.getElementById('procTableBody');
       const keyword = document.getElementById('procSearchInput').value.trim().toLowerCase();
@@ -1082,12 +1125,23 @@
       const statusFilter = document.getElementById('procStatusFilter').value;
       const adminMode = isAdmin();
 
-      let list = [...(workspaceData.procurement || [])];
+      const allItems = [...(workspaceData.procurement || [])];
+      syncProcDateFilterOptions(allItems);
+      const dateFilter = document.getElementById('procDateFilter') ? document.getElementById('procDateFilter').value : 'all';
+
+      let list = allItems.map(p => ({ ...p, _resolvedDate: getItemDateString(p) }));
+      list.sort((a, b) => (b._resolvedDate || '').localeCompare(a._resolvedDate || ''));
+
       list = list.filter(p => {
         if (catFilter !== 'all' && p.category !== catFilter) return false;
-        if (statusFilter !== 'all' && p.status !== statusFilter) return false;
+        if (statusFilter === 'pending_all') {
+          if (p.status === '已到貨') return false;
+        } else if (statusFilter !== 'all' && p.status !== statusFilter) {
+          return false;
+        }
+        if (dateFilter !== 'all' && p._resolvedDate !== dateFilter) return false;
         if (keyword) {
-          const hay = `${p.name} ${p.category} ${p.note}`.toLowerCase();
+          const hay = `${p.name} ${p.category} ${p.note} ${p._resolvedDate}`.toLowerCase();
           if (!hay.includes(keyword)) return false;
         }
         return true;
@@ -1096,7 +1150,7 @@
       if (list.length === 0) {
         tbody.innerHTML = `
           <tr>
-            <td colspan="8" class="py-12 text-center text-slate-400">
+            <td colspan="10" class="py-12 text-center text-slate-400">
               目前尚無符合條件的採購項目${adminMode ? '，請點擊右上角「新增採購項目」建立' : ''}
             </td>
           </tr>`;
@@ -1112,6 +1166,15 @@
       tbody.innerHTML = list.map(p => {
         const sub = (Number(p.qty) || 0) * (Number(p.price) || 0);
         const badgeClass = badgeStyles[p.status] || 'bg-slate-100 text-slate-700 border-slate-200';
+        const safeUrl = normalizeSafeUrl(p.url);
+        const urlCell = safeUrl
+          ? `<a href="${escapeHTML(safeUrl)}" target="_blank" rel="noopener noreferrer" title="${escapeHTML(safeUrl)}"
+              class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-[11px] font-medium transition">
+              <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+              <span>開啟</span>
+            </a>`
+          : '<span class="text-slate-300">-</span>';
+
         return `
           <tr class="hover:bg-slate-50/80 transition">
             <td class="py-3 px-4">
@@ -1121,19 +1184,22 @@
                 ${escapeHTML(p.status)}
               </button>
             </td>
-            <td class="py-3 px-4 text-slate-500">${escapeHTML(p.category)}</td>
+            <td class="py-3 px-4 text-slate-500 font-mono text-[11px] whitespace-nowrap">${escapeHTML(p._resolvedDate || '-')}</td>
+            <td class="py-3 px-4 text-slate-500 whitespace-nowrap">${escapeHTML(p.category)}</td>
             <td class="py-3 px-4 font-medium text-slate-800">${escapeHTML(p.name)}</td>
             <td class="py-3 px-4 text-right font-mono">${Number(p.qty).toLocaleString()}</td>
-            <td class="py-3 px-4 text-right font-mono">NT$ ${Number(p.price).toLocaleString()}</td>
-            <td class="py-3 px-4 text-right font-mono font-semibold text-slate-800">NT$ ${sub.toLocaleString()}</td>
+            <td class="py-3 px-4 text-right font-mono whitespace-nowrap">NT$ ${Number(p.price).toLocaleString()}</td>
+            <td class="py-3 px-4 text-right font-mono font-semibold text-slate-800 whitespace-nowrap">NT$ ${sub.toLocaleString()}</td>
             <td class="py-3 px-4 text-slate-500">${escapeHTML(p.note || '-')}</td>
+            <td class="py-3 px-4 text-center whitespace-nowrap">${urlCell}</td>
             ${adminMode ? `
-              <td class="py-3 px-4 text-center no-print">
+              <td class="py-3 px-4 text-center no-print whitespace-nowrap">
                 <button onclick="openProcModal('${p.id}')" class="p-1 text-slate-400 hover:text-amber-600"><i data-lucide="pencil" class="w-4 h-4"></i></button>
                 <button onclick="deleteProcItem('${p.id}')" class="p-1 text-slate-400 hover:text-rose-600"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
               </td>` : ''}
           </tr>`;
       }).join('');
+      lucide.createIcons();
     }
 
     function openProcModal(id = null) {
@@ -1144,21 +1210,25 @@
         if (!p) return;
         document.getElementById('procModalTitle').textContent = '編輯採購項目';
         document.getElementById('procIdInput').value = p.id;
+        document.getElementById('procDateInput').value = getItemDateString(p) || new Date().toISOString().split('T')[0];
         document.getElementById('procCategoryInput').value = p.category;
         document.getElementById('procStatusInput').value = p.status;
         document.getElementById('procNameInput').value = p.name;
         document.getElementById('procQtyInput').value = p.qty;
         document.getElementById('procPriceInput').value = p.price;
         document.getElementById('procNoteInput').value = p.note || '';
+        document.getElementById('procUrlInput').value = p.url || '';
       } else {
         document.getElementById('procModalTitle').textContent = '新增採購項目';
         document.getElementById('procIdInput').value = '';
+        document.getElementById('procDateInput').value = new Date().toISOString().split('T')[0];
         document.getElementById('procCategoryInput').value = '辦公用品';
         document.getElementById('procStatusInput').value = '待採購';
         document.getElementById('procNameInput').value = '';
         document.getElementById('procQtyInput').value = 1;
         document.getElementById('procPriceInput').value = 0;
         document.getElementById('procNoteInput').value = '';
+        document.getElementById('procUrlInput').value = '';
       }
       modal.classList.remove('hidden');
     }
@@ -1171,14 +1241,18 @@
       e.preventDefault();
       if (!isAdmin()) return;
       const id = document.getElementById('procIdInput').value;
+      const existing = id ? workspaceData.procurement.find(x => x.id === id) : null;
       const item = {
+        ...(existing || {}),
         id: id || 'p_' + Date.now(),
+        date: document.getElementById('procDateInput').value || new Date().toISOString().split('T')[0],
         category: document.getElementById('procCategoryInput').value,
         status: document.getElementById('procStatusInput').value,
         name: document.getElementById('procNameInput').value.trim(),
         qty: Number(document.getElementById('procQtyInput').value) || 1,
         price: Number(document.getElementById('procPriceInput').value) || 0,
-        note: document.getElementById('procNoteInput').value.trim()
+        note: document.getElementById('procNoteInput').value.trim(),
+        url: document.getElementById('procUrlInput').value.trim()
       };
 
       if (id) {
@@ -1210,10 +1284,10 @@
     }
 
     function exportProcurementCSV() {
-      const rows = [['狀態', '分類', '品項名稱與規格', '數量', '單價', '小計', '申請人/備註']];
+      const rows = [['狀態', '日期', '分類', '品項名稱與規格', '數量', '單價', '小計', '申請人/備註', '購物網址']];
       (workspaceData.procurement || []).forEach(p => {
         const sub = (Number(p.qty) || 0) * (Number(p.price) || 0);
-        rows.push([p.status, p.category, p.name, p.qty, p.price, sub, p.note || '']);
+        rows.push([p.status, getItemDateString(p), p.category, p.name, p.qty, p.price, sub, p.note || '', p.url || '']);
       });
       const csv = '\uFEFF' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
       downloadFile(csv, `採購清單_${new Date().toISOString().split('T')[0]}.csv`, 'text/csv;charset=utf-8;');
