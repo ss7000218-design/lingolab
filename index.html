@@ -442,6 +442,20 @@
           </div>
         </div>
 
+        <div class="border-t border-slate-200 pt-4 space-y-2">
+          <label class="block font-bold text-slate-800">4. 產生「訪客雲端同步分享連結」</label>
+          <p class="text-slate-500 leading-relaxed">
+            已設定 Firebase 雲端後，可產生包含雲端連線資訊的分享網址，讓訪客／成員在任何裝置開啟網址就能自動連上雲端同步觀看（仍需輸入觀看帳號密碼，且僅限唯讀）。
+          </p>
+          <div class="flex gap-2">
+            <input type="text" id="cloudShareUrlInput" readonly placeholder="儲存 Firebase 設定後，點擊右側產生分享連結"
+              class="flex-1 px-3 py-2 text-[11px] font-mono border border-slate-300 rounded-lg bg-slate-50 text-slate-600" />
+            <button type="button" onclick="generateAndCopyCloudShareLink()" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-lg shrink-0">
+              產生並複製連結
+            </button>
+          </div>
+        </div>
+
         <div class="border-t border-slate-200 pt-4 flex justify-between items-center">
           <span class="text-slate-500">清空目前工作區所有會議與採購資料：</span>
           <button type="button" onclick="resetAllWorkspaceData()" class="px-3 py-1.5 bg-rose-50 text-rose-600 hover:bg-rose-100 border border-rose-200 rounded-lg font-semibold">
@@ -459,12 +473,12 @@
   <script>
     // ==================== 狀態與儲存鍵值 ====================
     const STORAGE_KEYS = {
-      SESSION: 'wfh_session_v5',
-      ADMIN_ACCOUNT: 'wfh_admin_account_v5',
-      ADMIN_PASS: 'wfh_admin_pass_v5',
-      VIEWER_ACCOUNTS: 'wfh_viewer_accounts_v5',
-      DATA: 'wfh_workspace_data_v5',
-      FB_CONFIG: 'wfh_firebase_config_v5'
+      SESSION: 'wfh_session_v6',
+      ADMIN_ACCOUNT: 'wfh_admin_account_v6',
+      ADMIN_PASS: 'wfh_admin_pass_v6',
+      VIEWER_ACCOUNTS: 'wfh_viewer_accounts_v6',
+      DATA: 'wfh_workspace_data_v6',
+      FB_CONFIG: 'wfh_firebase_config_v6'
     };
 
     const DEFAULT_ADMIN = {
@@ -484,6 +498,7 @@
     // ==================== 初始化 ====================
     window.addEventListener('DOMContentLoaded', () => {
       lucide.createIcons();
+      applyCloudShareHashIfPresent();
       initFirebaseIfConfigured();
 
       const savedSession = sessionStorage.getItem(STORAGE_KEYS.SESSION);
@@ -492,6 +507,47 @@
         enterApp();
       }
     });
+
+    function applyCloudShareHashIfPresent() {
+      const hash = window.location.hash || '';
+      const match = hash.match(/[#&]cloud=([^&]+)/);
+      if (!match) return;
+      try {
+        const decoded = decodeURIComponent(match[1]);
+        const binStr = atob(decoded);
+        const bytes = new Uint8Array(binStr.length);
+        for (let i = 0; i < binStr.length; i++) bytes[i] = binStr.charCodeAt(i);
+        const jsonStr = new TextDecoder().decode(bytes);
+        const parsed = JSON.parse(jsonStr);
+        if (parsed && parsed.databaseURL) {
+          localStorage.setItem(STORAGE_KEYS.FB_CONFIG, JSON.stringify(parsed));
+        }
+      } catch (err) {
+        console.error('解析分享連結的雲端設定失敗:', err);
+      }
+    }
+
+    function generateAndCopyCloudShareLink() {
+      const raw = localStorage.getItem(STORAGE_KEYS.FB_CONFIG);
+      if (!raw) return alert('請先儲存 Firebase 雲端設定，再產生分享連結！');
+      try {
+        const bytes = new TextEncoder().encode(raw);
+        let binStr = '';
+        for (let i = 0; i < bytes.length; i++) binStr += String.fromCharCode(bytes[i]);
+        const encoded = encodeURIComponent(btoa(binStr));
+        const baseUrl = window.location.href.split('#')[0];
+        const shareUrl = `${baseUrl}#cloud=${encoded}`;
+        const inp = document.getElementById('cloudShareUrlInput');
+        if (inp) inp.value = shareUrl;
+        navigator.clipboard.writeText(shareUrl).then(() => {
+          alert('已產生並複製「訪客雲端同步分享連結」！傳給 Leo 或 Doris 開啟即可自動連上雲端同步。');
+        }).catch(() => {
+          alert('已產生分享連結，請手動複製輸入框中的網址。');
+        });
+      } catch (err) {
+        alert('產生分享連結失敗：' + err.message);
+      }
+    }
 
     function getAdminAccount() {
       return localStorage.getItem(STORAGE_KEYS.ADMIN_ACCOUNT) || DEFAULT_ADMIN.account;
@@ -631,6 +687,18 @@
 
     function loadWorkspaceData() {
       if (fbDb) {
+        fbDb.ref('workflow_hub_shared/viewerAccounts').on('value', snap => {
+          const vVal = snap.val();
+          if (vVal) {
+            const arr = Array.isArray(vVal) ? vVal : Object.values(vVal);
+            if (arr.length > 0) {
+              localStorage.setItem(STORAGE_KEYS.VIEWER_ACCOUNTS, JSON.stringify(arr));
+            }
+          } else if (isAdmin()) {
+            fbDb.ref('workflow_hub_shared/viewerAccounts').set(getViewerAccounts());
+          }
+        });
+
         fbDb.ref('workflow_hub_shared').on('value', snapshot => {
           const val = snapshot.val();
           workspaceData = {
@@ -657,7 +725,9 @@
     function persistWorkspaceData() {
       if (!isAdmin()) return;
       if (fbDb) {
-        fbDb.ref('workflow_hub_shared').set(workspaceData);
+        fbDb.ref('workflow_hub_shared/meetings').set(workspaceData.meetings || []);
+        fbDb.ref('workflow_hub_shared/procurement').set(workspaceData.procurement || []);
+        fbDb.ref('workflow_hub_shared/viewerAccounts').set(getViewerAccounts());
       } else {
         localStorage.setItem(STORAGE_KEYS.DATA, JSON.stringify(workspaceData));
         refreshAllViews();
@@ -1185,7 +1255,24 @@
       document.getElementById('newViewerAccountInput').value = '';
       document.getElementById('newViewerPassInput').value = '';
       renderViewerAccountsList();
-      document.getElementById('firebaseConfigInput').value = localStorage.getItem(STORAGE_KEYS.FB_CONFIG) || '';
+      const existingFb = localStorage.getItem(STORAGE_KEYS.FB_CONFIG) || '';
+      document.getElementById('firebaseConfigInput').value = existingFb;
+      const shareInp = document.getElementById('cloudShareUrlInput');
+      if (shareInp) {
+        if (existingFb) {
+          try {
+            const bytes = new TextEncoder().encode(existingFb);
+            let binStr = '';
+            for (let i = 0; i < bytes.length; i++) binStr += String.fromCharCode(bytes[i]);
+            const encoded = encodeURIComponent(btoa(binStr));
+            shareInp.value = `${window.location.href.split('#')[0]}#cloud=${encoded}`;
+          } catch (e) {
+            shareInp.value = '';
+          }
+        } else {
+          shareInp.value = '';
+        }
+      }
       document.getElementById('settingsModal').classList.remove('hidden');
       lucide.createIcons();
     }
@@ -1218,6 +1305,7 @@
         viewers.push({ account: acc, pass });
       }
       localStorage.setItem(STORAGE_KEYS.VIEWER_ACCOUNTS, JSON.stringify(viewers));
+      if (fbDb) fbDb.ref('workflow_hub_shared/viewerAccounts').set(viewers);
       document.getElementById('newViewerAccountInput').value = '';
       document.getElementById('newViewerPassInput').value = '';
       renderViewerAccountsList();
@@ -1229,6 +1317,7 @@
       if (!confirm(`確定要移除觀看帳號「${acc}」嗎？`)) return;
       const viewers = getViewerAccounts().filter(v => v.account !== acc);
       localStorage.setItem(STORAGE_KEYS.VIEWER_ACCOUNTS, JSON.stringify(viewers));
+      if (fbDb) fbDb.ref('workflow_hub_shared/viewerAccounts').set(viewers);
       renderViewerAccountsList();
     }
 
