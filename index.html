@@ -467,22 +467,22 @@
   <script>
     // ==================== 狀態與儲存鍵值 ====================
     const STORAGE_KEYS = {
-      SESSION: 'wfh_session_v6',
-      ADMIN_ACCOUNT: 'wfh_admin_account_v6',
-      ADMIN_PASS: 'wfh_admin_pass_v6',
-      VIEWER_ACCOUNTS: 'wfh_viewer_accounts_v6',
+      SESSION: 'wfh_session_v7',
+      ADMIN_ACCOUNT: 'wfh_admin_account_v7',
+      ADMIN_PASS: 'wfh_admin_pass_v7',
+      VIEWER_ACCOUNTS: 'wfh_viewer_accounts_v7',
       DATA: 'wfh_workspace_data_v6',
       FB_CONFIG: 'wfh_firebase_config_v6'
     };
 
     const DEFAULT_ADMIN = {
-      account: 'steven.lin',
-      pass: '815645'
+      account: 'doris',
+      pass: '0000'
     };
 
     const DEFAULT_VIEWERS = [
       { account: 'leo', pass: '0000' },
-      { account: 'doris', pass: '0000' }
+      { account: 'steven.lin', pass: '815645' }
     ];
 
     let currentUser = null; // { name, role: 'admin' | 'viewer' }
@@ -660,7 +660,12 @@
         fbDb.ref('workflow_hub_shared/viewerAccounts').on('value', snap => {
           const vVal = snap.val();
           if (vVal) {
-            const arr = Array.isArray(vVal) ? vVal : Object.values(vVal);
+            let arr = Array.isArray(vVal) ? vVal : Object.values(vVal);
+            // 確保管理員 doris 不會留在訪客名單，且 steven.lin 在訪客名單中
+            arr = arr.filter(v => v && v.account && v.account.toLowerCase() !== getAdminAccount().toLowerCase());
+            if (!arr.some(v => v.account.toLowerCase() === 'steven.lin')) {
+              arr.push({ account: 'steven.lin', pass: '815645' });
+            }
             if (arr.length > 0) {
               localStorage.setItem(STORAGE_KEYS.VIEWER_ACCOUNTS, JSON.stringify(arr));
             }
@@ -857,16 +862,19 @@
                   <span class="inline-block text-[11px] font-semibold px-2 py-0.5 rounded bg-sky-50 text-sky-700 border border-sky-200 mb-1.5">${escapeHTML(m.date || '未指定日期')}</span>
                   <h3 class="font-bold text-base text-slate-800">${escapeHTML(m.title)}</h3>
                 </div>
-                <div class="flex items-center gap-1 no-print">
-                  <button onclick="copyMeetingText('${m.id}')" title="複製純文字分享" class="p-1.5 text-slate-400 hover:text-sky-600 rounded-lg hover:bg-slate-100">
-                    <i data-lucide="copy" class="w-4 h-4"></i>
+                <div class="flex items-center gap-1.5 shrink-0 no-print">
+                  <button onclick="copyMeetingText('${m.id}')" title="複製純文字分享" class="px-2 py-1 text-[11px] font-medium text-slate-600 bg-slate-100 hover:bg-sky-50 hover:text-sky-700 border border-slate-200 rounded-lg flex items-center gap-1 transition">
+                    <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                    <span>複製</span>
                   </button>
                   ${adminMode ? `
-                    <button onclick="openMeetingModal('${m.id}')" title="編輯" class="p-1.5 text-slate-400 hover:text-amber-600 rounded-lg hover:bg-slate-100">
-                      <i data-lucide="pencil" class="w-4 h-4"></i>
+                    <button onclick="openMeetingModal('${m.id}')" title="編輯此會議紀錄" class="px-2.5 py-1 text-[11px] font-semibold text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-200 rounded-lg flex items-center gap-1 transition">
+                      <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                      <span>編輯</span>
                     </button>
-                    <button onclick="deleteMeeting('${m.id}')" title="刪除" class="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-slate-100">
-                      <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    <button onclick="deleteMeeting('${m.id}')" title="刪除" class="px-2 py-1 text-[11px] font-medium text-rose-600 bg-rose-50/70 hover:bg-rose-100 border border-rose-200 rounded-lg flex items-center gap-1 transition">
+                      <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                      <span>刪除</span>
                     </button>` : ''}
                 </div>
               </div>
@@ -885,6 +893,7 @@
             </div>
           </article>`;
       }).join('');
+      lucide.createIcons();
     }
 
     function openMeetingModal(id = null) {
