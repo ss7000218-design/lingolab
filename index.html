@@ -106,7 +106,7 @@
 
     <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 flex-1 space-y-6">
       <!-- 數據統計卡片（可點擊快速跳轉至對應明細） -->
-      <section class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+      <section class="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <button type="button" onclick="navigateFromStat('meetings_all')" class="text-left bg-white p-4 rounded-xl border border-slate-200 shadow-sm hover:border-sky-400 hover:shadow-md transition group cursor-pointer">
           <div class="flex items-center justify-between text-slate-500 text-xs font-medium">
             <span>累計會議場次</span>
@@ -154,35 +154,19 @@
             <span>→</span>
           </div>
         </button>
-
-        <button type="button" onclick="navigateFromStat('ledger_all')" class="col-span-2 md:col-span-1 text-left bg-white p-4 rounded-xl border border-slate-200 shadow-sm hover:border-rose-400 hover:shadow-md transition group cursor-pointer">
-          <div class="flex items-center justify-between text-slate-500 text-xs font-medium">
-            <span>進帳與支出結餘</span>
-            <i data-lucide="arrow-left-right" class="w-4 h-4 text-rose-600 group-hover:scale-110 transition"></i>
-          </div>
-          <div id="statLedgerBalance" class="text-2xl font-bold text-slate-800 mt-2">NT$ 0</div>
-          <div id="statLedgerSummary" class="text-[11px] text-slate-500 mt-1 flex items-center justify-between gap-1">
-            <span class="truncate">進 NT$ 0 ｜ 出 NT$ 0</span>
-            <span class="text-rose-600 shrink-0">→</span>
-          </div>
-        </button>
       </section>
 
       <!-- 主分頁切換與全局資料工具 -->
       <section class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
         <div class="px-4 sm:px-6 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 bg-slate-50/70">
-          <div class="flex items-center gap-5 sm:gap-6 overflow-x-auto">
-            <button id="tabBtnMeetings" onclick="switchMainTab('meetings')" class="py-3.5 text-sm tab-active flex items-center gap-2 transition shrink-0">
+          <div class="flex items-center gap-6">
+            <button id="tabBtnMeetings" onclick="switchMainTab('meetings')" class="py-3.5 text-sm tab-active flex items-center gap-2 transition">
               <i data-lucide="file-text" class="w-4 h-4"></i>
               開會紀錄
             </button>
-            <button id="tabBtnProcurement" onclick="switchMainTab('procurement')" class="py-3.5 text-sm text-slate-500 hover:text-slate-800 flex items-center gap-2 transition shrink-0">
+            <button id="tabBtnProcurement" onclick="switchMainTab('procurement')" class="py-3.5 text-sm text-slate-500 hover:text-slate-800 flex items-center gap-2 transition">
               <i data-lucide="clipboard-list" class="w-4 h-4"></i>
               採購清單
-            </button>
-            <button id="tabBtnLedger" onclick="switchMainTab('ledger')" class="py-3.5 text-sm text-slate-500 hover:text-slate-800 flex items-center gap-2 transition shrink-0">
-              <i data-lucide="banknote" class="w-4 h-4"></i>
-              進帳與支出
             </button>
           </div>
 
@@ -282,90 +266,6 @@
                 </tr>
               </thead>
               <tbody id="procTableBody" class="divide-y divide-slate-200 bg-white"></tbody>
-            </table>
-          </div>
-        </div>
-
-        <!-- ==================== 分頁三：進帳與支出 ==================== -->
-        <div id="panelLedger" class="hidden p-4 sm:p-6 space-y-5">
-          <!-- 收支小計橫幅 -->
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div class="bg-emerald-50/80 border border-emerald-200 rounded-xl px-4 py-3 flex items-center justify-between">
-              <div>
-                <div class="text-[11px] font-medium text-emerald-700">累計總進帳（收入）</div>
-                <div id="ledgerPanelIncome" class="text-lg font-bold text-emerald-700 mt-0.5">NT$ 0</div>
-              </div>
-              <div class="w-9 h-9 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center">
-                <i data-lucide="trending-up" class="w-5 h-5"></i>
-              </div>
-            </div>
-            <div class="bg-rose-50/80 border border-rose-200 rounded-xl px-4 py-3 flex items-center justify-between">
-              <div>
-                <div class="text-[11px] font-medium text-rose-700">累計總支出</div>
-                <div id="ledgerPanelExpense" class="text-lg font-bold text-rose-700 mt-0.5">NT$ 0</div>
-              </div>
-              <div class="w-9 h-9 rounded-lg bg-rose-100 text-rose-700 flex items-center justify-center">
-                <i data-lucide="trending-down" class="w-5 h-5"></i>
-              </div>
-            </div>
-            <div class="bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 flex items-center justify-between">
-              <div>
-                <div class="text-[11px] font-medium text-slate-600">目前淨結餘（進帳 - 支出）</div>
-                <div id="ledgerPanelNet" class="text-lg font-bold text-slate-800 mt-0.5">NT$ 0</div>
-              </div>
-              <div class="w-9 h-9 rounded-lg bg-slate-200/70 text-slate-700 flex items-center justify-center">
-                <i data-lucide="scale" class="w-5 h-5"></i>
-              </div>
-            </div>
-          </div>
-
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 no-print">
-            <div class="flex flex-wrap items-center gap-2 flex-1">
-              <div class="relative flex-1 min-w-[200px] max-w-xs">
-                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5"></i>
-                <input type="text" id="ledgerSearchInput" oninput="renderLedger()" placeholder="搜尋項目名稱、對象或備註..."
-                  class="w-full pl-9 pr-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500" />
-              </div>
-              <select id="ledgerTypeFilter" onchange="renderLedger()" class="px-3 py-2 text-xs border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-sky-500">
-                <option value="all">全部類型（進帳+支出）</option>
-                <option value="income">僅看進帳（收入）</option>
-                <option value="expense">僅看支出</option>
-              </select>
-              <select id="ledgerDateFilter" onchange="renderLedger()" class="px-3 py-2 text-xs border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-sky-500">
-                <option value="all">全部日期</option>
-              </select>
-            </div>
-
-            <div class="flex items-center gap-2">
-              <button onclick="exportLedgerCSV()" class="px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg shadow-sm flex items-center gap-1.5 transition">
-                <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
-                匯出 CSV
-              </button>
-              <button onclick="openLedgerModal('income')" class="admin-only px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg shadow-sm flex items-center gap-1.5 transition">
-                <i data-lucide="plus-circle" class="w-4 h-4"></i>
-                新增進帳
-              </button>
-              <button onclick="openLedgerModal('expense')" class="admin-only px-3.5 py-2 bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold rounded-lg shadow-sm flex items-center gap-1.5 transition">
-                <i data-lucide="minus-circle" class="w-4 h-4"></i>
-                新增支出
-              </button>
-            </div>
-          </div>
-
-          <div class="overflow-x-auto border border-slate-200 rounded-xl">
-            <table class="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr class="bg-slate-100 text-slate-600 border-b border-slate-200 font-semibold">
-                  <th class="py-3 px-4">類型</th>
-                  <th class="py-3 px-4">日期與時間</th>
-                  <th class="py-3 px-4">項目名稱</th>
-                  <th class="py-3 px-4">來源／採購關聯</th>
-                  <th class="py-3 px-4 text-right">金額</th>
-                  <th class="py-3 px-4">經手人／備註</th>
-                  <th class="py-3 px-4 text-center admin-only no-print">操作</th>
-                </tr>
-              </thead>
-              <tbody id="ledgerTableBody" class="divide-y divide-slate-200 bg-white"></tbody>
             </table>
           </div>
         </div>
@@ -493,78 +393,6 @@
     </div>
   </div>
 
-  <!-- ==================== 彈窗：新增/編輯進帳與支出 ==================== -->
-  <div id="ledgerModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-xl max-w-md w-full max-h-[90vh] flex flex-col overflow-hidden">
-      <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
-        <h3 id="ledgerModalTitle" class="font-bold text-sm">新增收支紀錄</h3>
-        <button onclick="closeLedgerModal()" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
-      </div>
-      <form onsubmit="saveLedgerItem(event)" class="p-6 space-y-4 overflow-y-auto text-xs">
-        <input type="hidden" id="ledgerIdInput" />
-
-        <div>
-          <label class="block font-semibold text-slate-700 mb-1.5">收支類型 *</label>
-          <div class="grid grid-cols-2 gap-2">
-            <label id="ledgerTypeIncomeLabel" class="cursor-pointer flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg border-2 border-emerald-500 bg-emerald-50 text-emerald-700 font-bold transition">
-              <input type="radio" name="ledgerTypeRadio" value="income" onchange="onLedgerTypeChange()" class="hidden" />
-              <i data-lucide="trending-up" class="w-4 h-4"></i>
-              <span>進帳（收入）</span>
-            </label>
-            <label id="ledgerTypeExpenseLabel" class="cursor-pointer flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg border border-slate-300 bg-white text-slate-600 font-semibold transition">
-              <input type="radio" name="ledgerTypeRadio" value="expense" onchange="onLedgerTypeChange()" class="hidden" />
-              <i data-lucide="trending-down" class="w-4 h-4"></i>
-              <span>支出</span>
-            </label>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block font-semibold text-slate-700 mb-1">日期 *</label>
-            <input type="date" id="ledgerDateInput" required class="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white" />
-          </div>
-          <div>
-            <label class="block font-semibold text-slate-700 mb-1">時間 *</label>
-            <input type="time" id="ledgerTimeInput" required class="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white" />
-          </div>
-        </div>
-
-        <!-- 支出專屬：從採購清單帶入 -->
-        <div id="ledgerProcSelectBox" class="hidden bg-amber-50/80 border border-amber-200 rounded-xl p-3 space-y-1.5">
-          <label class="block font-semibold text-amber-900 flex items-center gap-1.5">
-            <i data-lucide="shopping-cart" class="w-3.5 h-3.5 text-amber-700"></i>
-            從採購清單選擇支出項目（選填）
-          </label>
-          <select id="ledgerProcSelect" onchange="onSelectProcForExpense()" class="w-full px-2.5 py-2 border border-amber-300 rounded-lg bg-white text-slate-700">
-            <option value="">-- 手動輸入（不套用採購清單） --</option>
-          </select>
-          <p class="text-[11px] text-amber-700">選取後將自動帶入品項名稱、總金額（數量×單價）與備註，仍可手動微調。</p>
-        </div>
-
-        <div>
-          <label class="block font-semibold text-slate-700 mb-1">項目名稱 *</label>
-          <input type="text" id="ledgerTitleInput" placeholder="例如：客戶訂金入帳 / 購買影印紙" required class="w-full px-3 py-2 border border-slate-300 rounded-lg" />
-        </div>
-
-        <div>
-          <label class="block font-semibold text-slate-700 mb-1">金額 (NT$) *</label>
-          <input type="number" id="ledgerAmountInput" min="0" step="1" placeholder="0" required class="w-full px-3 py-2 border border-slate-300 rounded-lg font-mono font-semibold" />
-        </div>
-
-        <div>
-          <label class="block font-semibold text-slate-700 mb-1">經手人／對象／備註</label>
-          <input type="text" id="ledgerNoteInput" placeholder="例如：阿祥經手 / 匯款後五碼 12345" class="w-full px-3 py-2 border border-slate-300 rounded-lg" />
-        </div>
-
-        <div class="pt-3 border-t border-slate-200 flex justify-end gap-2">
-          <button type="button" onclick="closeLedgerModal()" class="px-4 py-2 border border-slate-300 rounded-lg text-slate-600 hover:bg-slate-50">取消</button>
-          <button type="submit" id="ledgerSubmitBtn" class="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-lg">儲存紀錄</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
   <!-- ==================== 彈窗：管理員權限與雲端設定 ==================== -->
   <div id="settingsModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-xl max-w-lg w-full max-h-[90vh] flex flex-col overflow-hidden">
@@ -657,7 +485,7 @@
     ];
 
     let currentUser = null; // { name, role: 'admin' | 'viewer' }
-    let workspaceData = { meetings: [], procurement: [], ledger: [] }; // 預設完全空白，無範例資料
+    let workspaceData = { meetings: [], procurement: [] }; // 預設完全空白，無範例資料
     let fbDb = null;
 
     // ==================== 初始化 ====================
@@ -849,8 +677,7 @@
           const val = snapshot.val();
           workspaceData = {
             meetings: val && val.meetings ? Object.values(val.meetings) : [],
-            procurement: val && val.procurement ? Object.values(val.procurement) : [],
-            ledger: val && val.ledger ? Object.values(val.ledger) : []
+            procurement: val && val.procurement ? Object.values(val.procurement) : []
           };
           refreshAllViews();
         });
@@ -858,17 +685,12 @@
         const raw = localStorage.getItem(STORAGE_KEYS.DATA);
         if (raw) {
           try {
-            const parsed = JSON.parse(raw);
-            workspaceData = {
-              meetings: Array.isArray(parsed.meetings) ? parsed.meetings : [],
-              procurement: Array.isArray(parsed.procurement) ? parsed.procurement : [],
-              ledger: Array.isArray(parsed.ledger) ? parsed.ledger : []
-            };
+            workspaceData = JSON.parse(raw);
           } catch (e) {
-            workspaceData = { meetings: [], procurement: [], ledger: [] };
+            workspaceData = { meetings: [], procurement: [] };
           }
         } else {
-          workspaceData = { meetings: [], procurement: [], ledger: [] };
+          workspaceData = { meetings: [], procurement: [] };
         }
         refreshAllViews();
       }
@@ -879,7 +701,6 @@
       if (fbDb) {
         fbDb.ref('workflow_hub_shared/meetings').set(workspaceData.meetings || []);
         fbDb.ref('workflow_hub_shared/procurement').set(workspaceData.procurement || []);
-        fbDb.ref('workflow_hub_shared/ledger').set(workspaceData.ledger || []);
         fbDb.ref('workflow_hub_shared/viewerAccounts').set(getViewerAccounts());
       } else {
         localStorage.setItem(STORAGE_KEYS.DATA, JSON.stringify(workspaceData));
@@ -891,26 +712,21 @@
       updateStats();
       renderMeetings();
       renderProcurement();
-      renderLedger();
       lucide.createIcons();
     }
 
     // ==================== 分頁切換與統計 ====================
     function switchMainTab(tab) {
       const isMeetings = tab === 'meetings';
-      const isProcurement = tab === 'procurement';
-      const isLedger = tab === 'ledger';
-
       document.getElementById('panelMeetings').classList.toggle('hidden', !isMeetings);
-      document.getElementById('panelProcurement').classList.toggle('hidden', !isProcurement);
-      document.getElementById('panelLedger').classList.toggle('hidden', !isLedger);
+      document.getElementById('panelProcurement').classList.toggle('hidden', isMeetings);
 
-      const activeCls = 'py-3.5 text-sm tab-active flex items-center gap-2 transition shrink-0';
-      const normalCls = 'py-3.5 text-sm text-slate-500 hover:text-slate-800 flex items-center gap-2 transition shrink-0';
-
-      document.getElementById('tabBtnMeetings').className = isMeetings ? activeCls : normalCls;
-      document.getElementById('tabBtnProcurement').className = isProcurement ? activeCls : normalCls;
-      document.getElementById('tabBtnLedger').className = isLedger ? activeCls : normalCls;
+      document.getElementById('tabBtnMeetings').className = isMeetings
+        ? 'py-3.5 text-sm tab-active flex items-center gap-2 transition'
+        : 'py-3.5 text-sm text-slate-500 hover:text-slate-800 flex items-center gap-2 transition';
+      document.getElementById('tabBtnProcurement').className = !isMeetings
+        ? 'py-3.5 text-sm tab-active flex items-center gap-2 transition'
+        : 'py-3.5 text-sm text-slate-500 hover:text-slate-800 flex items-center gap-2 transition';
     }
 
     function navigateFromStat(target) {
@@ -942,20 +758,12 @@
         document.getElementById('procStatusFilter').value = 'all';
         renderProcurement();
         document.getElementById('panelProcurement').scrollIntoView({ behavior: 'smooth', block: 'start' });
-      } else if (target === 'ledger_all') {
-        switchMainTab('ledger');
-        document.getElementById('ledgerSearchInput').value = '';
-        document.getElementById('ledgerTypeFilter').value = 'all';
-        document.getElementById('ledgerDateFilter').value = 'all';
-        renderLedger();
-        document.getElementById('panelLedger').scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
     }
 
     function updateStats() {
       const meetings = workspaceData.meetings || [];
       const procurement = workspaceData.procurement || [];
-      const ledger = workspaceData.ledger || [];
 
       let pendingTodos = 0;
       meetings.forEach(m => {
@@ -975,49 +783,11 @@
         }
       });
 
-      let totalIncome = 0;
-      let totalExpense = 0;
-      ledger.forEach(item => {
-        const amt = Number(item.amount) || 0;
-        if (item.type === 'income') {
-          totalIncome += amt;
-        } else {
-          totalExpense += amt;
-        }
-      });
-      const netBalance = totalIncome - totalExpense;
-
       document.getElementById('statMeetings').textContent = meetings.length;
       document.getElementById('statPendingTodos').textContent = pendingTodos;
       document.getElementById('statPendingItems').textContent = pendingItems;
       document.getElementById('statTotalBudget').textContent = `NT$ ${totalBudget.toLocaleString()}`;
       document.getElementById('statCompletedBudget').textContent = `已到貨結案：NT$ ${completedBudget.toLocaleString()}`;
-
-      const balEl = document.getElementById('statLedgerBalance');
-      if (balEl) {
-        const sign = netBalance < 0 ? '-' : '';
-        balEl.textContent = `${sign}NT$ ${Math.abs(netBalance).toLocaleString()}`;
-        balEl.className = netBalance < 0
-          ? 'text-2xl font-bold text-rose-600 mt-2'
-          : (netBalance > 0 ? 'text-2xl font-bold text-emerald-700 mt-2' : 'text-2xl font-bold text-slate-800 mt-2');
-      }
-      const sumEl = document.getElementById('statLedgerSummary');
-      if (sumEl) {
-        sumEl.innerHTML = `<span class="truncate">進 NT$ ${totalIncome.toLocaleString()} ｜ 出 NT$ ${totalExpense.toLocaleString()}</span><span class="text-rose-600 shrink-0">→</span>`;
-      }
-
-      const pInc = document.getElementById('ledgerPanelIncome');
-      const pExp = document.getElementById('ledgerPanelExpense');
-      const pNet = document.getElementById('ledgerPanelNet');
-      if (pInc) pInc.textContent = `NT$ ${totalIncome.toLocaleString()}`;
-      if (pExp) pExp.textContent = `NT$ ${totalExpense.toLocaleString()}`;
-      if (pNet) {
-        const sign = netBalance < 0 ? '-' : '';
-        pNet.textContent = `${sign}NT$ ${Math.abs(netBalance).toLocaleString()}`;
-        pNet.className = netBalance < 0
-          ? 'text-lg font-bold text-rose-600 mt-0.5'
-          : (netBalance > 0 ? 'text-lg font-bold text-emerald-700 mt-0.5' : 'text-lg font-bold text-slate-800 mt-0.5');
-      }
     }
 
     // ==================== 開會紀錄功能 ====================
@@ -1531,233 +1301,6 @@
       downloadFile(csv, `採購清單_${new Date().toISOString().split('T')[0]}.csv`, 'text/csv;charset=utf-8;');
     }
 
-    // ==================== 進帳與支出功能 ====================
-    function getNowTimeHHMM() {
-      const now = new Date();
-      return String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
-    }
-
-    function syncLedgerDateFilterOptions(items) {
-      const sel = document.getElementById('ledgerDateFilter');
-      if (!sel) return;
-      const currentVal = sel.value || 'all';
-      const dates = [...new Set(items.map(x => x.date).filter(Boolean))].sort((a, b) => b.localeCompare(a));
-      sel.innerHTML = '<option value="all">全部日期</option>' +
-        dates.map(d => `<option value="${escapeHTML(d)}">${escapeHTML(d)}</option>`).join('');
-      if (dates.includes(currentVal)) sel.value = currentVal;
-    }
-
-    function renderLedger() {
-      const tbody = document.getElementById('ledgerTableBody');
-      if (!tbody) return;
-      const keyword = (document.getElementById('ledgerSearchInput')?.value || '').trim().toLowerCase();
-      const typeFilter = document.getElementById('ledgerTypeFilter')?.value || 'all';
-      const adminMode = isAdmin();
-
-      const allItems = [...(workspaceData.ledger || [])];
-      syncLedgerDateFilterOptions(allItems);
-      const dateFilter = document.getElementById('ledgerDateFilter')?.value || 'all';
-
-      // 依日期+時間由新到舊排序
-      allItems.sort((a, b) => {
-        const dtA = `${a.date || ''} ${a.time || '00:00'}`;
-        const dtB = `${b.date || ''} ${b.time || '00:00'}`;
-        return dtB.localeCompare(dtA);
-      });
-
-      const list = allItems.filter(item => {
-        if (typeFilter !== 'all' && item.type !== typeFilter) return false;
-        if (dateFilter !== 'all' && item.date !== dateFilter) return false;
-        if (keyword) {
-          const hay = `${item.title || ''} ${item.note || ''} ${item.procName || ''}`.toLowerCase();
-          if (!hay.includes(keyword)) return false;
-        }
-        return true;
-      });
-
-      if (!list.length) {
-        tbody.innerHTML = `<tr><td colspan="7" class="py-10 text-center text-slate-400">目前尚無符合條件的進帳或支出紀錄</td></tr>`;
-        return;
-      }
-
-      tbody.innerHTML = list.map(item => {
-        const isInc = item.type === 'income';
-        const badgeHTML = isInc
-          ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-700"><i data-lucide="arrow-down-left" class="w-3 h-3"></i>進帳</span>`
-          : `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-rose-100 text-rose-700"><i data-lucide="arrow-up-right" class="w-3 h-3"></i>支出</span>`;
-
-        const dtDisplay = `<div class="font-mono text-slate-700 font-medium">${escapeHTML(item.date || '-')}</div><div class="font-mono text-[11px] text-slate-400">${escapeHTML(item.time || '--:--')}</div>`;
-
-        const sourceBadge = item.procId
-          ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200 text-[11px]" title="關聯採購項目"><i data-lucide="shopping-cart" class="w-3 h-3"></i>採購：${escapeHTML(item.procName || '採購清單項目')}</span>`
-          : `<span class="text-slate-400 text-[11px]">${isInc ? '一般進帳' : '一般支出'}</span>`;
-
-        const amtNum = Number(item.amount) || 0;
-        const amtHTML = isInc
-          ? `<span class="font-mono font-bold text-emerald-600">+NT$ ${amtNum.toLocaleString()}</span>`
-          : `<span class="font-mono font-bold text-rose-600">-NT$ ${amtNum.toLocaleString()}</span>`;
-
-        const actionCell = adminMode
-          ? `<td class="py-3 px-4 text-center whitespace-nowrap no-print">
-              <button onclick="openLedgerModal('${item.type}', '${escapeHTML(item.id)}')" class="p-1.5 text-slate-500 hover:text-sky-600 rounded" title="編輯"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
-              <button onclick="deleteLedgerItem('${escapeHTML(item.id)}')" class="p-1.5 text-slate-500 hover:text-rose-600 rounded" title="刪除"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
-            </td>`
-          : '';
-
-        return `
-          <tr class="hover:bg-slate-50 transition">
-            <td class="py-3 px-4 whitespace-nowrap">${badgeHTML}</td>
-            <td class="py-3 px-4 whitespace-nowrap">${dtDisplay}</td>
-            <td class="py-3 px-4 font-semibold text-slate-800">${escapeHTML(item.title)}</td>
-            <td class="py-3 px-4">${sourceBadge}</td>
-            <td class="py-3 px-4 text-right whitespace-nowrap">${amtHTML}</td>
-            <td class="py-3 px-4 text-slate-600">${escapeHTML(item.note || '-')}</td>
-            ${actionCell}
-          </tr>
-        `;
-      }).join('');
-    }
-
-    function populateLedgerProcDropdown(selectedProcId = '') {
-      const sel = document.getElementById('ledgerProcSelect');
-      if (!sel) return;
-      const procs = workspaceData.procurement || [];
-      let opts = '<option value="">-- 手動輸入（不套用採購清單） --</option>';
-      procs.forEach(p => {
-        const sub = (Number(p.qty) || 0) * (Number(p.price) || 0);
-        const label = `[${p.status || '待採購'}] ${p.name}（${p.qty} × NT$${Number(p.price || 0).toLocaleString()} = NT$${sub.toLocaleString()}）`;
-        opts += `<option value="${escapeHTML(p.id)}">${escapeHTML(label)}</option>`;
-      });
-      sel.innerHTML = opts;
-      if (selectedProcId) sel.value = selectedProcId;
-    }
-
-    function onLedgerTypeChange() {
-      const checked = document.querySelector('input[name="ledgerTypeRadio"]:checked');
-      const type = checked ? checked.value : 'expense';
-      const incLbl = document.getElementById('ledgerTypeIncomeLabel');
-      const expLbl = document.getElementById('ledgerTypeExpenseLabel');
-      const procBox = document.getElementById('ledgerProcSelectBox');
-      const subBtn = document.getElementById('ledgerSubmitBtn');
-
-      if (type === 'income') {
-        incLbl.className = 'cursor-pointer flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg border-2 border-emerald-500 bg-emerald-50 text-emerald-700 font-bold transition';
-        expLbl.className = 'cursor-pointer flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg border border-slate-300 bg-white text-slate-600 font-semibold transition';
-        procBox.classList.add('hidden');
-        subBtn.className = 'px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-lg';
-      } else {
-        expLbl.className = 'cursor-pointer flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg border-2 border-rose-500 bg-rose-50 text-rose-700 font-bold transition';
-        incLbl.className = 'cursor-pointer flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg border border-slate-300 bg-white text-slate-600 font-semibold transition';
-        procBox.classList.remove('hidden');
-        subBtn.className = 'px-5 py-2 bg-rose-600 hover:bg-rose-700 text-white font-semibold rounded-lg';
-      }
-    }
-
-    function onSelectProcForExpense() {
-      const procId = document.getElementById('ledgerProcSelect').value;
-      if (!procId) return;
-      const p = (workspaceData.procurement || []).find(x => x.id === procId);
-      if (!p) return;
-      const sub = (Number(p.qty) || 0) * (Number(p.price) || 0);
-      document.getElementById('ledgerTitleInput').value = `${p.name} (×${p.qty})`;
-      document.getElementById('ledgerAmountInput').value = sub;
-      if (p.note && !document.getElementById('ledgerNoteInput').value.trim()) {
-        document.getElementById('ledgerNoteInput').value = p.note;
-      }
-    }
-
-    function openLedgerModal(defaultType = 'expense', id = null) {
-      if (!isAdmin()) return;
-      const modal = document.getElementById('ledgerModal');
-      populateLedgerProcDropdown('');
-
-      if (id) {
-        const item = (workspaceData.ledger || []).find(x => x.id === id);
-        if (!item) return;
-        document.getElementById('ledgerModalTitle').textContent = '編輯收支紀錄';
-        document.getElementById('ledgerIdInput').value = item.id;
-        const radio = document.querySelector(`input[name="ledgerTypeRadio"][value="${item.type || 'expense'}"]`);
-        if (radio) radio.checked = true;
-        document.getElementById('ledgerDateInput').value = item.date || new Date().toISOString().split('T')[0];
-        document.getElementById('ledgerTimeInput').value = item.time || getNowTimeHHMM();
-        if (item.procId) populateLedgerProcDropdown(item.procId);
-        document.getElementById('ledgerTitleInput').value = item.title || '';
-        document.getElementById('ledgerAmountInput').value = item.amount ?? 0;
-        document.getElementById('ledgerNoteInput').value = item.note || '';
-      } else {
-        document.getElementById('ledgerModalTitle').textContent = defaultType === 'income' ? '新增進帳紀錄' : '新增支出紀錄';
-        document.getElementById('ledgerIdInput').value = '';
-        const radio = document.querySelector(`input[name="ledgerTypeRadio"][value="${defaultType}"]`);
-        if (radio) radio.checked = true;
-        document.getElementById('ledgerDateInput').value = new Date().toISOString().split('T')[0];
-        document.getElementById('ledgerTimeInput').value = getNowTimeHHMM();
-        document.getElementById('ledgerTitleInput').value = '';
-        document.getElementById('ledgerAmountInput').value = '';
-        document.getElementById('ledgerNoteInput').value = '';
-      }
-
-      onLedgerTypeChange();
-      modal.classList.remove('hidden');
-      lucide.createIcons();
-    }
-
-    function closeLedgerModal() {
-      document.getElementById('ledgerModal').classList.add('hidden');
-    }
-
-    function saveLedgerItem(e) {
-      e.preventDefault();
-      if (!isAdmin()) return;
-      const id = document.getElementById('ledgerIdInput').value;
-      const checked = document.querySelector('input[name="ledgerTypeRadio"]:checked');
-      const type = checked ? checked.value : 'expense';
-      const procId = type === 'expense' ? (document.getElementById('ledgerProcSelect').value || '') : '';
-      const linkedProc = procId ? (workspaceData.procurement || []).find(p => p.id === procId) : null;
-
-      const record = {
-        id: id || 'l_' + Date.now(),
-        type,
-        date: document.getElementById('ledgerDateInput').value || new Date().toISOString().split('T')[0],
-        time: document.getElementById('ledgerTimeInput').value || getNowTimeHHMM(),
-        title: document.getElementById('ledgerTitleInput').value.trim(),
-        amount: Number(document.getElementById('ledgerAmountInput').value) || 0,
-        note: document.getElementById('ledgerNoteInput').value.trim(),
-        procId: procId || '',
-        procName: linkedProc ? linkedProc.name : ''
-      };
-
-      if (!Array.isArray(workspaceData.ledger)) workspaceData.ledger = [];
-      if (id) {
-        const idx = workspaceData.ledger.findIndex(x => x.id === id);
-        if (idx > -1) workspaceData.ledger[idx] = record;
-      } else {
-        workspaceData.ledger.push(record);
-      }
-
-      persistWorkspaceData();
-      closeLedgerModal();
-    }
-
-    function deleteLedgerItem(id) {
-      if (!isAdmin()) return;
-      if (!confirm('確定要刪除此筆收支紀錄嗎？')) return;
-      workspaceData.ledger = (workspaceData.ledger || []).filter(x => x.id !== id);
-      persistWorkspaceData();
-    }
-
-    function exportLedgerCSV() {
-      const rows = [['類型', '日期', '時間', '項目名稱', '採購關聯', '金額', '經手人/備註']];
-      const sorted = [...(workspaceData.ledger || [])].sort((a, b) => `${b.date || ''} ${b.time || ''}`.localeCompare(`${a.date || ''} ${a.time || ''}`));
-      sorted.forEach(item => {
-        const typeLabel = item.type === 'income' ? '進帳' : '支出';
-        const signedAmt = item.type === 'income' ? (Number(item.amount) || 0) : -(Number(item.amount) || 0);
-        rows.push([typeLabel, item.date || '', item.time || '', item.title || '', item.procName || '', signedAmt, item.note || '']);
-      });
-      const csv = '﻿' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('
-');
-      downloadFile(csv, `進帳與支出明細_${new Date().toISOString().split('T')[0]}.csv`, 'text/csv;charset=utf-8;');
-    }
-
     // ==================== 備份與管理員設定 ====================
     function exportBackupJSON() {
       const json = JSON.stringify(workspaceData, null, 2);
@@ -1773,11 +1316,7 @@
         try {
           const parsed = JSON.parse(ev.target.result);
           if (Array.isArray(parsed.meetings) && Array.isArray(parsed.procurement)) {
-            workspaceData = {
-              meetings: parsed.meetings,
-              procurement: parsed.procurement,
-              ledger: Array.isArray(parsed.ledger) ? parsed.ledger : []
-            };
+            workspaceData = parsed;
             persistWorkspaceData();
             alert('資料還原成功！');
           } else {
@@ -1911,8 +1450,8 @@
 
     function resetAllWorkspaceData() {
       if (!isAdmin()) return;
-      if (!confirm('警告：此動作將清空所有開會紀錄、採購清單與進帳支出紀錄且無法復原，確定繼續？')) return;
-      workspaceData = { meetings: [], procurement: [], ledger: [] };
+      if (!confirm('警告：此動作將清空所有開會紀錄與採購清單且無法復原，確定繼續？')) return;
+      workspaceData = { meetings: [], procurement: [] };
       persistWorkspaceData();
       closeSettingsModal();
     }
