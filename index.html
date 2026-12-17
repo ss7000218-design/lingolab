@@ -248,6 +248,7 @@
                 <option value="硬體設備">硬體設備</option>
                 <option value="工程耗材">工程耗材</option>
                 <option value="軟體服務">軟體服務</option>
+                <option value="運費">運費</option>
                 <option value="其他">其他</option>
               </select>
               <select id="procStatusFilter" onchange="renderProcurement()" class="px-3 py-2 text-xs border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-sky-500">
@@ -461,6 +462,7 @@
               <option value="硬體設備">硬體設備</option>
               <option value="工程耗材">工程耗材</option>
               <option value="軟體服務">軟體服務</option>
+              <option value="運費">運費</option>
               <option value="其他">其他</option>
             </select>
           </div>
@@ -1178,6 +1180,7 @@
             <option value="硬體設備" ${cat === '硬體設備' ? 'selected' : ''}>硬體設備</option>
             <option value="工程耗材" ${cat === '工程耗材' ? 'selected' : ''}>工程耗材</option>
             <option value="軟體服務" ${cat === '軟體服務' ? 'selected' : ''}>軟體服務</option>
+            <option value="運費" ${cat === '運費' ? 'selected' : ''}>運費</option>
             <option value="其他" ${cat === '其他' ? 'selected' : ''}>其他</option>
           </select>
           <input type="text" value="${escapeHTML(name)}" placeholder="採購品項名稱與規格 *" class="mproc-name flex-1 px-2.5 py-1.5 border border-slate-300 rounded-lg bg-white" />
